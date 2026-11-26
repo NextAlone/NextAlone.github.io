@@ -1,27 +1,860 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <title>NextAlone</title>
-  </head>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NextAlone</title>
+  <meta name="description" content="一份绝对重要、绝对正经的机密档案。">
+  <meta name="theme-color" content="#120428">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕺</text></svg>">
+  <style>
+    :root {
+      --sky-top: #120428;
+      --sky-mid: #3b0a5c;
+      --sky-low: #ff2e88;
+      --sun-a: #ffd319;
+      --sun-b: #ff2975;
+      --neon-pink: #ff4fd8;
+      --neon-cyan: #2de2e6;
+      --grid: #ff2e88;
+      --text: #fdf2ff;
+      --muted: #c9a8e8;
+      --panel: rgba(18, 4, 40, .72);
+    }
 
-  <body>
-    <style>
-.main{
-  text-align: center;
-  background-color: #fff;
-  border-radius: 20px;
-  width: 600px;
-  height: 600px;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%,-50%);
-}
-    </style>
-    <div class="main">
-      <h1>Never gonna give you up</h1>
-      <iframe width="600" height="340" src="https://player.bilibili.com/player.html?aid=80433022&bvid=BV1GJ411x7h7&cid=137649199&page=1&danmaku=0&t=1&high_quality=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"> </iframe>
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      background: var(--sky-top);
+      color: var(--text);
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ---------- 80s synthwave 背景 ---------- */
+    .scene {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-low) 62%, var(--sky-top) 62%);
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0 0 40% 0;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 8%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 44% 26%, #fff, transparent),
+        radial-gradient(1px 1px at 63% 12%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 78% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 90% 6%, #fff, transparent),
+        radial-gradient(1px 1px at 6% 40%, #fff, transparent),
+        radial-gradient(1px 1px at 54% 44%, #fff, transparent);
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+
+    .sun {
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      width: min(60vw, 420px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -78%);
+      border-radius: 50%;
+      background: linear-gradient(to bottom, var(--sun-a) 10%, var(--sun-b) 80%);
+      box-shadow: 0 0 80px rgba(255, 41, 117, .6);
+      /* 经典的横条切片 */
+      -webkit-mask: linear-gradient(to bottom, #000 0 55%, transparent 55% 58%, #000 58% 63%, transparent 63% 67%, #000 67% 73%, transparent 73% 78%, #000 78% 85%, transparent 85% 91%, #000 91% 100%);
+              mask: linear-gradient(to bottom, #000 0 55%, transparent 55% 58%, #000 58% 63%, transparent 63% 67%, #000 67% 73%, transparent 73% 78%, #000 78% 85%, transparent 85% 91%, #000 91% 100%);
+    }
+
+    .floor {
+      position: absolute;
+      left: -50%;
+      right: -50%;
+      top: 62%;
+      height: 80%;
+      background-image:
+        linear-gradient(var(--grid) 2px, transparent 2px),
+        linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+      background-size: 60px 60px;
+      transform: perspective(300px) rotateX(70deg);
+      transform-origin: top center;
+      animation: drive 1s linear infinite;
+      -webkit-mask: linear-gradient(to bottom, transparent, #000 20%);
+              mask: linear-gradient(to bottom, transparent, #000 20%);
+    }
+
+    /* ---------- 主体 ---------- */
+    main {
+      min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      padding: 64px 16px 48px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid var(--neon-cyan);
+      border-radius: 999px;
+      color: var(--neon-cyan);
+      font-size: 12px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(45, 226, 230, .4);
+      background: var(--panel);
+    }
+
+    h1 {
+      margin: 18px 0 8px;
+      font-size: clamp(28px, 7vw, 48px);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.05;
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: -.01em;
+      text-wrap: balance;
+      background: linear-gradient(to bottom, #fff 0%, #ffd1f5 45%, var(--neon-pink) 50%, #a43bff 100%);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 10px rgba(255, 79, 216, .55));
+    }
+
+    .sub {
+      margin: 0 auto 28px;
+      max-width: 30em;
+      color: var(--text);
+      line-height: 1.6;
+      text-shadow: 0 1px 2px rgba(18, 4, 40, .9), 0 0 12px rgba(18, 4, 40, .8);
+    }
+
+    /* ---------- 诱饵阶段 ---------- */
+    .bait {
+      background: var(--panel);
+      border: 1px solid rgba(255, 79, 216, .4);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(6px);
+    }
+
+    .file {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .file-icon { font-size: 40px; }
+    .file-name { font-weight: 700; word-break: break-all; }
+    .file-meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 17px;
+      color: #1a0533;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      box-shadow: 0 0 24px rgba(255, 79, 216, .5);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(255, 79, 216, .8); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { cursor: progress; opacity: .85; }
+    .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    .progress {
+      height: 8px;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .1);
+      overflow: hidden;
+      display: none;
+    }
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      transition: width .25s ease;
+    }
+    .status {
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      color: var(--neon-cyan);
+    }
+
+    /* ---------- 揭晓阶段：复古电视 ---------- */
+    .reveal { display: none; }
+    body.rolled .bait { display: none; }
+    body.rolled .reveal { display: block; animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+
+    .tv {
+      position: relative;
+      padding: 14px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #3a2a1f, #1c130d);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .08);
+    }
+    .screen {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    .screen iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* 扫描线 */
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .12) 0 2px, transparent 2px 4px);
+      mix-blend-mode: multiply;
+    }
+    .tv-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 0 6px;
+      color: #c8a27a;
+      font-size: 12px;
+      letter-spacing: .15em;
+    }
+    .rec { color: #ff4040; animation: blink 1s steps(2) infinite; }
+
+    .counter {
+      margin: 22px 0 6px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    .counter b {
+      color: var(--neon-pink);
+      font-size: 22px;
+      text-shadow: 0 0 10px rgba(255, 79, 216, .7);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .actions .btn { font-size: 15px; padding: 12px 16px; }
+    .btn.ghost {
+      color: var(--text);
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .35);
+      box-shadow: none;
+    }
+
+    /* 拒绝按钮：会躲、会求你、会“手滑” */
+    .decline {
+      appearance: none;
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: transform .25s ease, color .15s ease;
+    }
+    .decline:hover { color: var(--text); }
+    .decline:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 2px; }
+    .decline:disabled { visibility: hidden; }
+
+    .lang {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 10;
+      appearance: none;
+      padding: 6px 30px 6px 12px;
+      border: 1px solid rgba(45, 226, 230, .6);
+      border-radius: 999px;
+      background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%232de2e6'/%3E%3C/svg%3E") no-repeat right 12px center;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lang:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: 2px; }
+    .lang option { color: #120428; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 120%);
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--neon-cyan);
+      color: var(--text);
+      font-size: 14px;
+      opacity: 0;
+      transition: transform .3s ease, opacity .3s ease;
+      max-width: calc(100% - 32px);
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    /* 跳舞的小人：点击后在屏幕底部来回走 */
+    .dancer {
+      position: fixed;
+      bottom: 8px;
+      left: -60px;
+      font-size: 40px;
+      display: none;
+      pointer-events: none;
+    }
+    body.rolled .dancer { display: block; animation: walk 9s linear infinite, bob .4s ease-in-out infinite alternate; }
+
+    footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: .75;
+    }
+
+    @keyframes drive { to { background-position: 0 60px; } }
+    @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes walk { from { left: -60px; } to { left: calc(100% + 60px); } }
+    @keyframes bob { from { translate: 0 0; rotate: -8deg; } to { translate: 0 -10px; rotate: 8deg; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      body.rolled .dancer { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .bait { padding: 18px; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="sun"></div>
+    <div class="floor"></div>
+  </div>
+
+  <select class="lang" id="lang" aria-label="Language">
+    <option value="zh-CN">中文</option>
+    <option value="en">English</option>
+    <option value="ja">日本語</option>
+  </select>
+
+  <main>
+    <div class="card">
+      <span class="badge" id="badge"></span>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+
+      <section class="bait" id="bait">
+        <div class="file">
+          <div class="file-icon" id="icon" aria-hidden="true"></div>
+          <div>
+            <div class="file-name" id="file"></div>
+            <div class="file-meta" id="meta"></div>
+          </div>
+        </div>
+        <button class="btn" id="accept" type="button"></button>
+        <button class="decline" id="decline" type="button"></button>
+        <div class="progress" id="progress"><i></i></div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+      <section class="reveal" aria-live="polite">
+        <div class="tv">
+          <div class="screen" id="screen"></div>
+          <div class="tv-label">
+            <span>NEXTALONE · VHS</span>
+            <span class="rec">● REC</span>
+          </div>
+        </div>
+        <p class="counter" id="counter"></p>
+        <div class="actions">
+          <button class="btn" id="share" type="button"></button>
+          <button class="btn ghost" id="again" type="button"></button>
+        </div>
+      </section>
+
+      <footer id="footer"></footer>
     </div>
-  </body>
+  </main>
+
+  <div class="dancer" aria-hidden="true">🕺</div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var VIDEO = "https://player.bilibili.com/player.html?aid=80433022&bvid=BV1GJ411x7h7&cid=137649199&page=1&danmaku=0&high_quality=1&autoplay=1";
+      var COUNT_KEY = "nextalone.rickrolled";
+      var LANG_KEY = "nextalone.lang";
+      var LAST_KEY = "nextalone.lastCase";
+      var MAX_DODGES = 6;
+
+      // 每个剧本的拒绝按钮套路：guilt 越拒绝越求你，dodge 躲着鼠标跑，fake 点了也算同意
+      var CASES = {
+        secret: { icon: "🗂️", mode: "guilt" },
+        prize:  { icon: "🎁", mode: "dodge" },
+        cats:   { icon: "🐱", mode: "fake" },
+        exam:   { icon: "📝", mode: "guilt" }
+      };
+
+      var I18N = {
+        "zh-CN": {
+          ui: {
+            revealTitle: "Never Gonna Give You Up",
+            docTitle: "🕺 你被 Rickroll 了！",
+            loading: "⏳ 处理中……",
+            share: "📋 复制链接，坑一下朋友",
+            again: "🎲 换个套路再来",
+            copied: "链接已复制，去吧，传递快乐 🕺",
+            copyFail: "复制失败，手动复制这个地址吧：{url}",
+            noClipboard: "当前环境不支持一键复制，手动复制这个地址吧：{url}",
+            counterFirst: "这是你在本站<b>第 1 次</b>被骗，欢迎入坑。",
+            counterMany: "你已经在本站被骗了 <b>{n}</b> 次，记性有待加强。",
+            dodgeGiveUp: "好吧，你赢了……点我",
+            fakeDecline: "检测到手滑，已自动为你选择「确认」",
+            footer: "© NextAlone · 本页面不会放弃你，也不会让你失望。"
+          },
+          cases: {
+            secret: {
+              badge: "Classified · 绝密",
+              title: "内部资料，请勿外传",
+              sub: "你正在访问 NextAlone 的私人档案库。以下文件已通过三重加密，仅限受邀者查看。",
+              file: "2026_年度绝密计划_最终版_v7_真的最终版.zip",
+              meta: "1.21 GB · 上次修改于 1987-07-27 · 已加密",
+              accept: "🔓 立即解密查看",
+              decline: "我没有权限",
+              guilt: ["你确定？", "真的不看？", "里面有你想要的", "最后一次机会……"],
+              steps: ["正在连接加密服务器……", "正在绕过三重防火墙……", "正在解压 1.21 GB 的机密……", "正在校验你的访问权限……", "权限已确认（大概）……", "解密完成 ✓"],
+              punch: "恭喜，你被 Rickroll 了。机密档案其实只有一首 1987 年的歌。"
+            },
+            prize: {
+              badge: "Lucky Draw · 幸运抽奖",
+              title: "恭喜！你是今天第 1,000,000 位访客",
+              sub: "系统随机抽中了你，神秘大奖将在 24 小时后作废，请尽快领取。",
+              file: "神秘大奖兑换券 × 1",
+              meta: "价值 ¥∞ · 剩余 1 份 · 仅限今日",
+              accept: "🎉 立即领取",
+              decline: "我不信",
+              steps: ["正在核对中奖身份……", "正在打包奖品……", "正在联系快递小哥……", "快递小哥正在跳舞……", "奖品已送达 ✓"],
+              punch: "大奖就是这首歌，它永远不会离开你。"
+            },
+            cats: {
+              badge: "Trending · 热门",
+              title: "全网最治愈的猫猫合集",
+              sub: "看完心情立刻变好，已有 9,999+ 人看哭。",
+              file: "猫猫_合集_4K_无水印.mp4",
+              meta: "12:34 · 4K HDR · 0 条差评",
+              accept: "▶ 立即播放",
+              decline: "我是狗派",
+              steps: ["正在召唤猫猫……", "猫猫拒绝出镜……", "正在用小鱼干贿赂……", "猫猫临时请了个替身……", "替身已就位 ✓"],
+              punch: "猫猫没来，来的是 Rick。"
+            },
+            exam: {
+              badge: "Leaked · 泄露",
+              title: "2026 面试八股文终极答案",
+              sub: "据说某大厂面试官人手一份，背完直接拿 offer。",
+              file: "面试八股_标准答案_带注释.pdf",
+              meta: "1987 页 · 已有 3,721 人下载",
+              accept: "📥 免费下载",
+              decline: "我靠实力",
+              guilt: ["实力也需要答案", "面试官都在看", "真的不要？", "好吧，最后问一次"],
+              steps: ["正在连接资源服务器……", "正在校验下载权限……", "正在去除水印……", "正在压缩 1987 页内容……", "下载完成 ✓"],
+              punch: "唯一的标准答案：Never gonna give you up."
+            }
+          }
+        },
+
+        en: {
+          ui: {
+            revealTitle: "Never Gonna Give You Up",
+            docTitle: "🕺 You've been rickrolled!",
+            loading: "⏳ Working…",
+            share: "📋 Copy link, prank a friend",
+            again: "🎲 Try another trick",
+            copied: "Link copied. Go spread the joy 🕺",
+            copyFail: "Copy failed. Copy this URL manually: {url}",
+            noClipboard: "One-click copy isn't available here. Copy this URL manually: {url}",
+            counterFirst: "This is your <b>1st</b> time getting rolled here. Welcome.",
+            counterMany: "You've been rolled here <b>{n}</b> times. Learned anything yet?",
+            dodgeGiveUp: "Fine, you win… click me",
+            fakeDecline: "Misclick detected. We picked “OK” for you.",
+            footer: "© NextAlone · This page will never give you up, never let you down."
+          },
+          cases: {
+            secret: {
+              badge: "Classified",
+              title: "Internal only. Do not share.",
+              sub: "You are accessing NextAlone's private archive. The files below are triple-encrypted and visible to invited guests only.",
+              file: "2026_top_secret_plan_FINAL_v7_really_final.zip",
+              meta: "1.21 GB · Last modified 1987-07-27 · Encrypted",
+              accept: "🔓 Decrypt now",
+              decline: "I'm not authorized",
+              guilt: ["Are you sure?", "Really not looking?", "It's what you want", "Last chance…"],
+              steps: ["Connecting to encrypted server…", "Bypassing three firewalls…", "Unpacking 1.21 GB of secrets…", "Checking your clearance…", "Clearance confirmed (probably)…", "Decrypted ✓"],
+              punch: "Congrats, you've been rickrolled. The secret file was just a song from 1987."
+            },
+            prize: {
+              badge: "Lucky Draw",
+              title: "Congrats! You're today's 1,000,000th visitor",
+              sub: "You were picked at random. The mystery prize expires in 24 hours, so claim it now.",
+              file: "Mystery prize voucher × 1",
+              meta: "Worth $∞ · 1 left · Today only",
+              accept: "🎉 Claim now",
+              decline: "I don't believe it",
+              steps: ["Verifying winner…", "Packing your prize…", "Calling the courier…", "The courier is dancing…", "Prize delivered ✓"],
+              punch: "The prize is this song. It will never leave you."
+            },
+            cats: {
+              badge: "Trending",
+              title: "The most wholesome cat compilation online",
+              sub: "Instant mood boost. 9,999+ people cried watching it.",
+              file: "cats_compilation_4K_no_watermark.mp4",
+              meta: "12:34 · 4K HDR · 0 dislikes",
+              accept: "▶ Play now",
+              decline: "I'm a dog person",
+              steps: ["Summoning cats…", "Cats refused to appear…", "Bribing them with treats…", "Cats sent a stand-in…", "Stand-in ready ✓"],
+              punch: "The cats didn't show up. Rick did."
+            },
+            exam: {
+              badge: "Leaked",
+              title: "2026 Ultimate Interview Answer Key",
+              sub: "Rumor says big-tech interviewers all have a copy. Memorize it, get the offer.",
+              file: "interview_answer_key_annotated.pdf",
+              meta: "1,987 pages · 3,721 downloads",
+              accept: "📥 Free download",
+              decline: "I'll rely on skill",
+              guilt: ["Skill needs answers too", "Interviewers are reading it", "Really don't want it?", "Okay, asking one last time"],
+              steps: ["Connecting to file server…", "Checking download permission…", "Removing watermark…", "Compressing 1,987 pages…", "Download complete ✓"],
+              punch: "The only right answer: Never gonna give you up."
+            }
+          }
+        },
+
+        ja: {
+          ui: {
+            revealTitle: "Never Gonna Give You Up",
+            docTitle: "🕺 Rickroll されました！",
+            loading: "⏳ 処理中……",
+            share: "📋 リンクをコピーして友達を釣る",
+            again: "🎲 別のネタでもう一回",
+            copied: "コピーしました。幸せを広めよう 🕺",
+            copyFail: "コピーに失敗しました。この URL を手動でコピーしてください：{url}",
+            noClipboard: "この環境ではワンクリックコピーができません。この URL を手動でコピーしてください：{url}",
+            counterFirst: "このサイトで釣られたのは<b>1 回目</b>です。ようこそ。",
+            counterMany: "このサイトで <b>{n}</b> 回も釣られています。そろそろ学習しましょう。",
+            dodgeGiveUp: "わかった、君の勝ち……押して",
+            fakeDecline: "誤タップを検出しました。「OK」を自動で選択しました",
+            footer: "© NextAlone · このページはあなたを決して見捨てず、がっかりさせません。"
+          },
+          cases: {
+            secret: {
+              badge: "Classified · 極秘",
+              title: "社外秘・持ち出し禁止",
+              sub: "NextAlone の個人アーカイブにアクセスしています。以下のファイルは三重に暗号化されており、招待された方のみ閲覧できます。",
+              file: "2026_極秘計画_最終版_v7_本当の最終版.zip",
+              meta: "1.21 GB · 最終更新 1987-07-27 · 暗号化済み",
+              accept: "🔓 今すぐ復号して見る",
+              decline: "権限がありません",
+              guilt: ["本当に？", "見ないの？", "欲しいものが入ってるよ", "ラストチャンス……"],
+              steps: ["暗号化サーバーに接続中……", "ファイアウォールを三重に突破中……", "1.21 GB の機密を展開中……", "アクセス権限を確認中……", "権限を確認しました（たぶん）……", "復号完了 ✓"],
+              punch: "おめでとう、Rickroll されました。極秘ファイルの中身は 1987 年の曲でした。"
+            },
+            prize: {
+              badge: "Lucky Draw · 抽選",
+              title: "おめでとう！あなたは本日 1,000,000 人目の訪問者です",
+              sub: "システムがランダムにあなたを選びました。賞品は 24 時間後に無効になります。お早めにお受け取りください。",
+              file: "ミステリー賞品引換券 × 1",
+              meta: "価値 ¥∞ · 残り 1 個 · 本日限り",
+              accept: "🎉 今すぐ受け取る",
+              decline: "信じない",
+              steps: ["当選者情報を確認中……", "賞品を梱包中……", "配達員に連絡中……", "配達員が踊っています……", "賞品をお届けしました ✓"],
+              punch: "賞品はこの曲。決してあなたから離れません。"
+            },
+            cats: {
+              badge: "Trending · 話題",
+              title: "ネットで一番癒やされる猫動画集",
+              sub: "見るだけで気分が晴れる。すでに 9,999+ 人が泣きました。",
+              file: "猫_まとめ_4K_透かしなし.mp4",
+              meta: "12:34 · 4K HDR · 低評価 0 件",
+              accept: "▶ 今すぐ再生",
+              decline: "犬派です",
+              steps: ["猫を召喚中……", "猫が出演を拒否……", "煮干しで交渉中……", "猫が代役を手配しました……", "代役がスタンバイ完了 ✓"],
+              punch: "猫は来ませんでした。来たのは Rick でした。"
+            },
+            exam: {
+              badge: "Leaked · 流出",
+              title: "2026 面接対策・究極の模範解答",
+              sub: "某大手の面接官も持っているらしい。暗記すれば内定確実。",
+              file: "面接対策_模範解答_注釈付き.pdf",
+              meta: "1987 ページ · 3,721 人がダウンロード",
+              accept: "📥 無料ダウンロード",
+              decline: "実力で勝負する",
+              guilt: ["実力にも答えは必要", "面接官も見てるよ", "本当にいらない？", "じゃあ、最後に一回だけ"],
+              steps: ["サーバーに接続中……", "ダウンロード権限を確認中……", "透かしを除去中……", "1987 ページを圧縮中……", "ダウンロード完了 ✓"],
+              punch: "唯一の模範解答：Never gonna give you up."
+            }
+          }
+        }
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var el = {
+        lang: $("lang"), badge: $("badge"), title: $("title"), sub: $("sub"),
+        bait: $("bait"), icon: $("icon"), file: $("file"), meta: $("meta"),
+        accept: $("accept"), decline: $("decline"), progress: $("progress"),
+        status: $("status"), screen: $("screen"), counter: $("counter"),
+        share: $("share"), again: $("again"), footer: $("footer"), toast: $("toast")
+      };
+      var bar = el.progress.firstElementChild;
+      var params = new URLSearchParams(location.search);
+
+      // 存储可能被禁用（隐私模式等），失败时只影响记忆功能，不影响页面
+      function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function save(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
+
+      function detectLang() {
+        var fromUrl = params.get("lang");
+        if (I18N[fromUrl]) return fromUrl;
+        var saved = load(LANG_KEY);
+        if (I18N[saved]) return saved;
+        var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        for (var i = 0; i < list.length; i++) {
+          var l = String(list[i]).toLowerCase();
+          if (l.indexOf("zh") === 0) return "zh-CN";
+          if (l.indexOf("ja") === 0) return "ja";
+          if (l.indexOf("en") === 0) return "en";
+        }
+        return "en";
+      }
+
+      function pickCase(exclude) {
+        var pool = Object.keys(CASES).filter(function (k) { return k !== exclude; });
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function fmt(s, vars) {
+        return s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
+      }
+
+      var fromUrl = params.get("case");
+      var state = {
+        lang: detectLang(),
+        kase: CASES[fromUrl] ? fromUrl : pickCase(load(LAST_KEY)),
+        phase: "bait", // bait | loading | rolled
+        step: 0,
+        guilt: 0,
+        dodges: 0,
+        count: 0
+      };
+      save(LAST_KEY, state.kase);
+
+      function render() {
+        var t = I18N[state.lang], ui = t.ui, c = t.cases[state.kase], mode = CASES[state.kase].mode;
+        document.documentElement.lang = state.lang;
+        el.lang.value = state.lang;
+        el.footer.textContent = ui.footer;
+        el.share.textContent = ui.share;
+        el.again.textContent = ui.again;
+        el.badge.textContent = c.badge;
+
+        if (state.phase === "rolled") {
+          el.title.textContent = ui.revealTitle;
+          el.sub.textContent = c.punch;
+          el.counter.innerHTML = state.count === 1 ? ui.counterFirst : fmt(ui.counterMany, { n: state.count });
+          document.title = ui.docTitle;
+          return;
+        }
+
+        document.title = "NextAlone";
+        el.title.textContent = c.title;
+        el.sub.textContent = c.sub;
+        el.icon.textContent = CASES[state.kase].icon;
+        el.file.textContent = c.file;
+        el.meta.textContent = c.meta;
+
+        var loading = state.phase === "loading";
+        el.accept.disabled = loading;
+        el.decline.disabled = loading;
+        el.accept.textContent = loading ? ui.loading : c.accept;
+        el.status.textContent = loading && state.step > 0 ? c.steps[state.step - 1] : "";
+
+        if (mode === "guilt") {
+          el.decline.textContent = state.guilt === 0 ? c.decline : c.guilt[state.guilt - 1];
+          el.accept.style.transform = state.guilt ? "scale(" + (1 + state.guilt * 0.06) + ")" : "";
+        } else if (mode === "dodge") {
+          el.decline.textContent = state.dodges >= MAX_DODGES ? ui.dodgeGiveUp : c.decline;
+        } else {
+          el.decline.textContent = c.decline;
+        }
+      }
+
+      function showToast(text) {
+        el.toast.textContent = text;
+        el.toast.classList.add("show");
+        clearTimeout(showToast.t);
+        showToast.t = setTimeout(function () { el.toast.classList.remove("show"); }, 2600);
+      }
+
+      function start() {
+        if (state.phase !== "bait") return;
+        state.phase = "loading";
+        state.step = 0;
+        el.decline.style.transform = "";
+        el.progress.style.display = "block";
+        render();
+        (function next() {
+          var steps = I18N[state.lang].cases[state.kase].steps;
+          if (state.step >= steps.length) { setTimeout(reveal, 350); return; }
+          state.step++;
+          bar.style.width = Math.round(state.step / steps.length * 100) + "%";
+          render();
+          setTimeout(next, 380 + Math.random() * 320);
+        })();
+      }
+
+      function reveal() {
+        state.count = (parseInt(load(COUNT_KEY), 10) || 0) + 1;
+        save(COUNT_KEY, String(state.count));
+
+        var iframe = document.createElement("iframe");
+        iframe.src = VIDEO;
+        iframe.title = "Never Gonna Give You Up";
+        iframe.allow = "autoplay; fullscreen";
+        iframe.setAttribute("scrolling", "no");
+        el.screen.appendChild(iframe);
+
+        state.phase = "rolled";
+        document.body.classList.add("rolled");
+        render();
+      }
+
+      function dodge() {
+        state.dodges++;
+        if (state.dodges >= MAX_DODGES) {
+          el.decline.style.transform = "";
+        } else {
+          var maxX = Math.max(0, (el.bait.clientWidth - el.decline.offsetWidth) / 2 - 12);
+          var x = (Math.random() * 2 - 1) * maxX;
+          var y = -Math.random() * 70;
+          el.decline.style.transform = "translate(" + x.toFixed(0) + "px," + y.toFixed(0) + "px) rotate(" + (Math.random() * 20 - 10).toFixed(0) + "deg)";
+        }
+        render();
+      }
+
+      el.accept.addEventListener("click", start);
+
+      el.decline.addEventListener("click", function () {
+        if (state.phase !== "bait") return;
+        var mode = CASES[state.kase].mode;
+        if (mode === "guilt") {
+          var lines = I18N[state.lang].cases[state.kase].guilt;
+          if (state.guilt >= lines.length) { start(); return; }
+          state.guilt++;
+          render();
+        } else if (mode === "dodge") {
+          if (state.dodges >= MAX_DODGES) start(); else dodge();
+        } else {
+          showToast(I18N[state.lang].ui.fakeDecline);
+          start();
+        }
+      });
+
+      // 躲闪：鼠标靠近或手指按下时就跑
+      function maybeDodge(e) {
+        if (state.phase !== "bait" || CASES[state.kase].mode !== "dodge" || state.dodges >= MAX_DODGES) return;
+        if (e.type === "pointerenter" && e.pointerType !== "mouse") return;
+        e.preventDefault();
+        dodge();
+      }
+      el.decline.addEventListener("pointerenter", maybeDodge);
+      el.decline.addEventListener("pointerdown", maybeDodge);
+
+      el.again.addEventListener("click", function () {
+        el.screen.textContent = "";
+        document.body.classList.remove("rolled");
+        el.progress.style.display = "none";
+        bar.style.width = "0";
+        el.accept.style.transform = "";
+        el.decline.style.transform = "";
+        state.kase = pickCase(state.kase);
+        save(LAST_KEY, state.kase);
+        state.phase = "bait";
+        state.step = state.guilt = state.dodges = 0;
+        render();
+      });
+
+      el.share.addEventListener("click", function () {
+        var url = location.href.split(/[?#]/)[0] + "?case=" + state.kase;
+        var ui = I18N[state.lang].ui;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(
+            function () { showToast(ui.copied); },
+            function () { showToast(fmt(ui.copyFail, { url: url })); }
+          );
+        } else {
+          showToast(fmt(ui.noClipboard, { url: url }));
+        }
+      });
+
+      el.lang.addEventListener("change", function () {
+        state.lang = el.lang.value;
+        save(LANG_KEY, state.lang);
+        if (params.has("lang")) {
+          params.set("lang", state.lang);
+          history.replaceState(null, "", "?" + params.toString() + location.hash);
+        }
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
 </html>
